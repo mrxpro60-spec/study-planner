@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Учебные задания</title>
+<style>
+body{max-width:760px;margin:9vh auto;padding:0 20px;background:#f4f6fb;color:#142747;font:17px/1.5 system-ui}
+form,li{background:white;border-radius:16px;padding:20px;margin-bottom:12px}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{flex:1} input,button{box-sizing:border-box;font:inherit;padding:9px;border:1px solid #bec9de;border-radius:8px}
+input:not([type=checkbox]){width:100%;min-width:145px}button{background:#234fba;color:white;cursor:pointer}
+ul{list-style:none;padding:0}li{overflow-wrap:anywhere}input:checked+span{text-decoration:line-through;color:#63748c}
+</style>
+<h1>Учебные задания</h1>
+<form>
+<label>Название<input name="title" required></label>
+<label>Дисциплина<input name="subject" required></label>
+<label>Срок сдачи<input name="due" type="date" required></label>
+<button>Сохранить</button><button type="reset">Отмена</button>
+</form>
+<p role="alert"></p><ul></ul>
+<script src="planner.js"></script>
+<script>
+const app = planner(localStorage);
+const form = document.querySelector("form"), list = document.querySelector("ul");
+const error = document.querySelector("p");
+function render() {
+  list.replaceChildren();
+  for (const t of app.list()) {
+    const row = document.createElement("li"), label = document.createElement("label");
+    const box = document.createElement("input"), text = document.createElement("span");
+    box.type = "checkbox"; box.checked = t.done;
+    box.onchange = () => { app.toggle(t.id); render(); };
+    text.textContent = " " + t.due.split("-").reverse().join(".") + " · " + t.subject + " — " + t.title;
+    label.append(box,text); row.append(label); list.append(row);
+  }
+  if (!list.children.length) list.textContent = "Заданий пока нет";
+}
+form.onreset = () => error.textContent = "";
+form.onsubmit = e => {
+  e.preventDefault();
+  const data = new FormData(form);
+  try { app.add(data.get("title"),data.get("subject"),data.get("due")); form.reset(); render(); }
+  catch (err) { error.textContent = err.message; }
+};
+render();
+</script></html>
